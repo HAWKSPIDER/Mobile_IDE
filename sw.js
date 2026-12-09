@@ -1,6 +1,6 @@
-const V='pocketpy-v2',SHELL=['./','index.html','app.js','worker.js','manifest.json','icon.svg'];
+const V='pocketpy-v3',SHELL=['./','index.html','app.js','worker.js','manifest.json','icon.svg'];
 let waiters=[],replies=[];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)));self.skipWaiting()});
+self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.allSettled(SHELL.map(f=>c.add(f)))));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=V).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 self.addEventListener('message',e=>{const d=e.data;
   if(d.type=='reply'){const f=waiters.shift();f?f(d.text):replies.push(d.text)}
