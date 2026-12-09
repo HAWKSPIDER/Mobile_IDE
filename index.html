@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#14161f"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><title>Pocket Py</title>
+<style>
+:root{--vh:100dvh;--bg:#14161f;--panel:#1d2030;--line:#2b2f45;--tx:#e8e6df;--mute:#7d8196;--acc:#ffb454;--err:#ff7a7a;--ok:#8fd694}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,sans-serif;overscroll-behavior:none;overflow:hidden}
+body{height:var(--vh);display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{display:flex;align-items:center;gap:4px;padding:6px 8px;border-bottom:1px solid var(--line)}
+#fname{flex:1;min-width:0;text-align:left;background:0;border:0;color:var(--tx);font:700 16px system-ui;padding:8px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header button.i{width:40px;height:40px;background:0;border:0;color:var(--mute);font-size:20px}
+#run{height:40px;padding:0 16px;border:0;border-radius:12px;background:var(--acc);color:#1a1300;font:700 15px system-ui}
+#run.stop{background:var(--err)}
+#stl{display:flex;gap:8px;align-items:center;padding:3px 14px;font-size:12px;color:var(--mute)}
+#dot{width:8px;height:8px;border-radius:50%;background:var(--acc)}#dot.ok{background:var(--ok)}
+main{flex:1;min-height:0;position:relative}
+.view{position:absolute;inset:0;display:none;flex-direction:column}.view.on{display:flex}
+#editor{flex:1;min-height:0}#editor .cm-editor{height:100%}
+.keys{display:flex;gap:6px;overflow-x:auto;padding:6px 8px;background:var(--panel);border-top:1px solid var(--line);scrollbar-width:none}
+.keys button{flex:none;min-width:40px;height:38px;padding:0 10px;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:8px;font:16px ui-monospace,monospace}
+.keys .sn{color:var(--acc)}.keys .go{background:var(--acc);color:#1a1300;border:0}
+.log{flex:1;min-height:0;overflow:auto;padding:12px 14px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word}
+.log>*{display:block}.err{color:var(--err)}.cmd{color:var(--acc)}.ok{color:var(--ok)}.jump{text-decoration:underline dotted;cursor:pointer}
+.plot{max-width:100%;background:#fff;border-radius:8px;margin:8px 0}
+.bar{display:flex;gap:8px;align-items:center;padding:8px 12px;border-top:1px solid var(--line);background:var(--panel)}
+.bar label{color:var(--acc);font:15px ui-monospace,monospace;max-width:40%;overflow:hidden;white-space:nowrap}
+.bar input[type=text]{flex:1;min-width:0;height:44px;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:0 12px;font:16px ui-monospace,monospace;outline:0}
+.bar button,.tools button,.tools label{height:40px;padding:0 14px;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:10px;font:600 14px system-ui;display:inline-flex;align-items:center}
+.tools{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border-top:1px solid var(--line);background:var(--panel)}.tools input{display:none}
+#flist{flex:1;overflow:auto}.row{display:flex;border-bottom:1px solid var(--line)}.row.cur{background:var(--panel)}
+.row button{background:0;border:0;color:var(--mute);font-size:18px;width:52px;height:52px}.row button:first-child{flex:1;text-align:left;padding:0 16px;color:var(--tx);font:600 16px ui-monospace,monospace}
+nav{display:flex;border-top:1px solid var(--line);background:var(--panel)}nav button{flex:1;height:54px;background:0;border:0;color:var(--mute);font:600 14px system-ui}nav button.on{color:var(--acc);box-shadow:inset 0 2px var(--acc)}
+body.kb nav{display:none}
+.cm-editor.cm-focused{outline:0}.cm-panels{font-size:15px}.cm-panels input,.cm-panels button{font-size:15px;min-height:34px}
+[hidden]{display:none!important}.mute{color:var(--mute)}</style></head><body>
+<header><button id="fname"></button><button class="i" id="undo">↶</button><button class="i" id="redo">↷</button><button class="i" id="find">⌕</button><button id="run">▶ Run</button></header>
+<div id="stl"><span id="dot"></span><span id="st">Starting…</span></div>
+<main>
+<section class="view" id="v-files"><div id="flist"></div><div class="tools"><button id="newf">+ New file</button><label>Upload<input id="upl" type="file" multiple></label><button id="dlf">Download current</button><button id="bak">Backup all</button><label>Restore<input id="res" type="file" accept=".json"></label></div></section>
+<section class="view on" id="v-code"><div id="editor"></div><div class="keys" id="keys"></div></section>
+<section class="view" id="v-out"><div class="log" id="out"></div><form class="bar" id="inf"><label id="inl"></label><input id="ini" type="text" autocapitalize="off" autocorrect="off" enterkeyhint="send"></form><div class="tools" style="padding:6px 12px"><button id="clr">Clear output</button></div></section>
+<section class="view" id="v-term"><div class="log" id="tlog"><div class="mute">Type help to see commands. Try: pip install requests</div></div><form class="bar" id="tf"><label>$</label><input id="ti" type="text" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="pip install numpy"></form></section>
+</main>
+<nav><button id="n-files">Files</button><button id="n-code" class="on">Code</button><button id="n-out">Output</button><button id="n-term">Terminal</button></nav>
+<script>document.getElementById('inf').hidden=true</script>
+<script src="app.js"></script>
+</body></html>
