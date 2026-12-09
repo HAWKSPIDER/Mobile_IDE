@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<meta name="theme-color" content="#14161f"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><title>Pocket Py</title>
+<meta name="theme-color" content="#14161f"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>Pocket Py</title>
 <style>
 :root{--vh:100dvh;--bg:#14161f;--panel:#1d2030;--line:#2b2f45;--tx:#e8e6df;--mute:#7d8196;--acc:#ffb454;--err:#ff7a7a;--ok:#8fd694}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -32,14 +32,20 @@ main{flex:1;min-height:0;position:relative}
 nav{display:flex;border-top:1px solid var(--line);background:var(--panel)}nav button{flex:1;height:54px;background:0;border:0;color:var(--mute);font:600 14px system-ui}nav button.on{color:var(--acc);box-shadow:inset 0 2px var(--acc)}
 body.kb nav{display:none}
 .cm-editor.cm-focused{outline:0}.cm-panels{font-size:15px}.cm-panels input,.cm-panels button{font-size:15px;min-height:34px}
-[hidden]{display:none!important}.mute{color:var(--mute)}</style></head><body>
+[hidden]{display:none!important}.mute{color:var(--mute)}
+.prev{width:100%;height:70vh;border:0;background:#fff;border-radius:8px}.keys .go2{color:var(--ok)}
+#dbg{background:var(--panel);border-bottom:1px solid var(--line);padding:6px 8px}#dbg .r1{display:flex;gap:8px;align-items:center}#dbg button{width:48px;height:40px;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:10px;font-size:18px}
+#dn{flex:1;text-align:center;color:var(--acc);font:14px ui-monospace,monospace}#dv{margin-top:6px;max-height:22vh;overflow:auto;font:13px/1.45 ui-monospace,monospace;white-space:pre-wrap;color:var(--ok)}
+#vars{max-height:32%;overflow:auto;padding:10px 14px;background:#0b0d14;border-bottom:1px solid var(--line);font:13px/1.5 ui-monospace,monospace;white-space:pre-wrap;color:var(--ok)}
+.bar #tp{color:var(--acc)}.bar .h{width:40px;height:44px;padding:0;font-size:16px}
+</style></head><body>
 <header><button id="fname"></button><button class="i" id="undo">↶</button><button class="i" id="redo">↷</button><button class="i" id="find">⌕</button><button id="run">▶ Run</button></header>
 <div id="stl"><span id="dot"></span><span id="st">Starting…</span></div>
 <main>
-<section class="view" id="v-files"><div id="flist"></div><div class="tools"><button id="newf">+ New file</button><label>Upload<input id="upl" type="file" multiple></label><button id="dlf">Download current</button><button id="bak">Backup all</button><label>Restore<input id="res" type="file" accept=".json"></label></div></section>
-<section class="view on" id="v-code"><div id="editor"></div><div class="keys" id="keys"></div></section>
-<section class="view" id="v-out"><div class="log" id="out"></div><form class="bar" id="inf"><label id="inl"></label><input id="ini" type="text" autocapitalize="off" autocorrect="off" enterkeyhint="send"></form><div class="tools" style="padding:6px 12px"><button id="clr">Clear output</button></div></section>
-<section class="view" id="v-term"><div class="log" id="tlog"><div class="mute">Type help to see commands. Try: pip install requests</div></div><form class="bar" id="tf"><label>$</label><input id="ti" type="text" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="pip install numpy"></form></section>
+<section class="view" id="v-files"><div id="flist"></div><div class="tools"><button id="newf">+ New file</button><label>Upload<input id="upl" type="file" multiple></label><button id="dlf">Download current</button><button id="tidy">Tidy code</button><button id="fa-">A−</button><button id="fa+">A+</button><button id="bak">Backup all</button><label>Restore<input id="res" type="file" accept=".json"></label></div></section>
+<section class="view on" id="v-code"><div id="dbg" hidden><div class="r1"><button id="dx">✕</button><button id="dprev">◀</button><span id="dn"></span><button id="dnext">▶</button></div><div id="dv"></div></div><div id="editor"></div><div class="keys" id="keys"></div></section>
+<section class="view" id="v-out"><div id="vars" hidden></div><div class="log" id="out"></div><form class="bar" id="inf"><label id="inl"></label><input id="ini" type="text" autocapitalize="off" autocorrect="off" enterkeyhint="send"></form><div class="tools" style="padding:6px 12px"><button id="clr">Clear</button><button id="vbtn">Variables</button></div></section>
+<section class="view" id="v-term"><div class="log" id="tlog"><div class="mute">Type help to see commands. Try: pip install requests</div></div><form class="bar" id="tf"><label id="tp">~ $</label><button type="button" class="h" id="hup">↑</button><button type="button" class="h" id="hdn">↓</button><input id="ti" type="text" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="pip install numpy"></form></section>
 </main>
 <nav><button id="n-files">Files</button><button id="n-code" class="on">Code</button><button id="n-out">Output</button><button id="n-term">Terminal</button></nav>
 <script>document.getElementById('inf').hidden=true</script>
