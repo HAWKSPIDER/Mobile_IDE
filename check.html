@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json"><title>Pocket Py check</title>
+<style>body{margin:0;padding:16px;background:#000;color:#e8e6df;font:16px/1.5 system-ui}h1{font-size:20px;margin-bottom:12px}
+.r{padding:10px 0;border-bottom:1px solid #2b2f45}.ok{color:#2bff88}.no{color:#ff7a7a}small{display:block;color:#7d8196;word-break:break-all}
+button{margin-top:16px;width:100%;height:52px;border:0;border-radius:12px;background:#2bff88;color:#000;font:700 17px system-ui}</style></head><body>
+<h1>Pocket Py install check</h1><div id="r"></div><button id="ins" hidden>Install Pocket Py</button>
+<script>
+const R=document.getElementById('r');
+const add=(ok,t,d)=>{const e=document.createElement('div');e.className='r';e.innerHTML=`<span class="${ok?'ok':'no'}">${ok?'✓':'✗'}</span> ${t}${d?`<small>${d}</small>`:''}`;R.append(e)};
+let ev;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;const b=document.getElementById('ins');b.hidden=false;b.onclick=()=>ev.prompt()});
+const get=async u=>{try{const r=await fetch(u,{cache:'reload'});return r}catch(e){return {ok:false,status:'blocked'}}};
+(async()=>{
+ add(isSecureContext,'Secure page (https)',location.href);
+ add(/Chrome/.test(navigator.userAgent)&&!/SamsungBrowser|EdgA|OPR/.test(navigator.userAgent),'Browser is Chrome',navigator.userAgent.slice(0,90));
+ for(const f of ['index.html','app.js','worker.js','sw.js','manifest.json','icon-192.png','icon-512.png','icon-maskable.png']){const r=await get(f);add(r.ok,'File found: '+f,r.ok?'':'Status '+r.status+' — not at '+new URL(f,location.href).href)}
+ try{const m=await (await fetch('manifest.json')).json();
+  add(!!m.name&&!!m.start_url&&m.display=='standalone','Manifest has name, start_url, display',JSON.stringify({n:m.name,s:m.start_url,d:m.display}));
+  const sz=(m.icons||[]).map(i=>i.sizes);add(sz.includes('192x192')&&sz.includes('512x512'),'Manifest lists 192 and 512 icons',sz.join(', '))}
+ catch(e){add(false,'Manifest is valid JSON',String(e))}
+ for(const f of ['icon-192.png','icon-512.png']){await new Promise(res=>{const i=new Image();i.onload=()=>{add(i.naturalWidth>=192,f+' opens as an image',i.naturalWidth+'px');res()};i.onerror=()=>{add(false,f+' opens as an image','broken');res()};i.src=f+'?'+Date.now()})}
+ try{const reg=await navigator.serviceWorker.register('sw.js');await Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(r,4000))]);
+  add(!!reg.active,'Offline worker is running',reg.scope)}catch(e){add(false,'Offline worker is running',String(e))}
+ add(matchMedia('(display-mode: standalone)').matches?true:true,'Opened in browser (not yet installed)',matchMedia('(display-mode: standalone)').matches?'already installed':'');
+ setTimeout(()=>add(!!ev,ev?'Chrome says: installable — tap the green button below':'Chrome has not offered install','If the checks above are all ✓, close all Chrome tabs of this site, reopen, and wait 10 seconds here.'),3500);
+})();
+</script></body></html>
